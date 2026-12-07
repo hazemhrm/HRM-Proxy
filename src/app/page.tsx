@@ -4,6 +4,7 @@ import Script from "next/script";
 import { ArrowLeft, ArrowRight, Bot, Expand, Globe2, LoaderCircle, LockKeyhole, Minimize2, RotateCw, ShieldCheck, X, ExternalLink } from "lucide-react";
 type Analysis = { question: string; answer: string; choice?: string; explanation: string };
 const validCode = (value: string) => /^HRM-0\d{6}0\d{7}0$/.test(value.trim());
+const googleCseId = process.env.NEXT_PUBLIC_GOOGLE_CSE_ID;
 export default function Home() {
  const [unlocked,setUnlocked]=useState(false),[code,setCode]=useState(""),[codeError,setCodeError]=useState("");
  const [urlInput,setUrlInput]=useState(""),[activeUrl,setActiveUrl]=useState(""),[history,setHistory]=useState<string[]>([]),[historyIndex,setHistoryIndex]=useState(-1),[fullscreen,setFullscreen]=useState(false);
