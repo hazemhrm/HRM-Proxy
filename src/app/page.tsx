@@ -7,7 +7,7 @@ const validCode = (value: string) => /^HRM-0\d{6}0\d{7}0$/.test(value.trim());
 const googleCseId = process.env.NEXT_PUBLIC_GOOGLE_CSE_ID;
 export default function Home() {
  const [unlocked,setUnlocked]=useState(false),[code,setCode]=useState(""),[codeError,setCodeError]=useState("");
- const [urlInput,setUrlInput]=useState(""),[activeUrl,setActiveUrl]=useState(""),[history,setHistory]=useState<string[]>([]),[historyIndex,setHistoryIndex]=useState(-1),[fullscreen,setFullscreen]=useState(false);
+ const [searchQuery,setSearchQuery]=useState(""),[urlInput,setUrlInput]=useState(""),[activeUrl,setActiveUrl]=useState(""),[history,setHistory]=useState<string[]>([]),[historyIndex,setHistoryIndex]=useState(-1),[fullscreen,setFullscreen]=useState(false);
  const [aiOpen,setAiOpen]=useState(false),[pageText,setPageText]=useState(""),[analysis,setAnalysis]=useState<Analysis[]>([]),[aiError,setAiError]=useState(""),[loading,setLoading]=useState(false);
  const frameRef=useRef<HTMLIFrameElement>(null);
  const navigate=useCallback((raw:string)=>{let parsed:URL;try{const normalized=/^https?:\/\//i.test(raw.trim())?raw.trim():"https://"+raw.trim();parsed=new URL(normalized);if(!["http:","https:"].includes(parsed.protocol))throw new Error();}catch{setAiError("اكتب رابطًا صحيحًا يبدأ بـ https:// أو http://");return;}setAiError("");setActiveUrl(parsed.toString());setUrlInput(parsed.toString());setHistory(old=>[...old.slice(0,historyIndex+1),parsed.toString()]);setHistoryIndex(old=>old+1);},[historyIndex]);
