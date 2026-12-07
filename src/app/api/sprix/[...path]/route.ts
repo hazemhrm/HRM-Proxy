@@ -63,21 +63,35 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
     }
 
     const headers = new Headers();
-    for (const name of ["content-type", "cache-control", "etag", "last-modified", "content-language"]) {
+    for (const name of ["content-type", "cache-control", "etag", "last-modified", "content-language", "content-security-policy", "x-frame-options", "permissions-policy"]) {
       const value = upstream.headers.get(name);
       if (value) headers.set(name, value);
     }
     headers.set("x-content-type-options", "nosniff");
     headers.set("cache-control", "no-store");
-    headers.set("content-security-policy", "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' https:; connect-src 'self' https://sprix-portal.com; frame-ancestors 'self';");
 
     if (request.method === "HEAD" || !upstream.body) {
       return new NextResponse(null, { status: upstream.status, headers });
     }
 
-    const body = await upstream.arrayBuffer();
-    if (body.byteLength > MAX_RESPONSE_BYTES) {
-      return NextResponse.json({ error: "Upstream response exceeds the configured size limit." }, { status: 413 });
+    const reader = upstream.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_RESPONSE_BYTES) {
+        await reader.cancel();
+        return NextResponse.json({ error: "Upstream response exceeds the configured size limit." }, { status: 413 });
+      }
+      chunks.push(value);
+    }
+    const body = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      body.set(chunk, offset);
+      offset += chunk.byteLength;
     }
     return new NextResponse(body, { status: upstream.status, headers });
   } catch (error) {
