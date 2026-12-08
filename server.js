@@ -5,7 +5,7 @@
 //
 // متغيرات اختيارية:
 //   PORT      المنفذ (الافتراضي 3000)
-//   AI_MODEL  اسم الموديل (الافتراضي claude-sonnet-5-5)
+//   AI_MODEL  اسم موديل Gemini (الافتراضي gemini-3.8-flash)
 //   PASSWORD  لو حطيتها، الموقع كله بيطلب كلمة سر قبل ما يفتح
 
 const http = require('http');
@@ -13,10 +13,10 @@ const net = require('net');
 const dns = require('dns').promises;
 
 const PORT = process.env.PORT || 3000;
-const MODEL = process.env.AI_MODEL || 'claude-sonnet-5-5';
+const MODEL = process.env.AI_MODEL || 'gemini-3.8-flash';
 
-/* ───────────────────────── الذكاء الاصطناعي ─────────────────────────
-   لو هتستخدم مزود غير Anthropic، عدّل الدالة askAI بس. */
+/* ───────────────────────── الذكاء الاصطناعي Gemini ─────────────────────────
+   يستخدم Gemini API مباشرة عبر fetch المدمج في Node.js 18+. */
 
 const SYSTEM = [
   'You read the text of a web page and answer any questions found on it.',
@@ -28,31 +28,54 @@ const SYSTEM = [
   '- If the page has no questions, return an empty "questions" array and put a 2-3 sentence summary of the page, in Arabic, in "summary".',
   'Return ONLY valid JSON with no markdown, in exactly this shape:',
   '{"questions":[{"question":"...","number":2,"answer":"...","explanation":"..."}],"summary":""}',
-].join('\n');
-
 async function askAI(text, url) {
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
+  const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+    encodeURIComponent(MODEL) + ':generateContent';
+
+  const r = await fetch(endpoint, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      'x-api-key': process.env.AI_API_KEY,
-      'anthropic-version': '2023-06-01',
+      'x-goog-api-key': process.env.AI_API_KEY,
     },
     body: JSON.stringify({
-      model: MODEL,
-      max_tokens: 3000,
-      system: SYSTEM,
-      messages: [{ role: 'user', content: 'Page URL: ' + url + '\n\nPage text:\n' + text }],
+      systemInstruction: {
+        parts: [{ text: SYSTEM }],
+      },
+      contents: [{
+        role: 'user',
+        parts: [{ text: 'Page URL: ' + url + '\\n\\nPage text:\\n' + text }],
+      }],
+      generationConfig: {
+        temperature: 0.2,
+        maxOutputTokens: 3000,
+        responseMimeType: 'application/json',
+      },
     }),
     signal: AbortSignal.timeout(60000),
   });
+
   const data = await r.json();
-  if (!r.ok) throw new Error((data.error && data.error.message) || 'خطأ من خدمة الذكاء الاصطناعي');
-  const out = data.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
+  if (!r.ok) {
+    throw new Error((data.error && data.error.message) || 'خطأ من خدمة Gemini');
+  }
+
+  const out = (data.candidates || [])
+    .flatMap((candidate) => (candidate.content && candidate.content.parts) || [])
+    .map((part) => part.text || '')
+    .join('')
+    .trim();
+
+  if (!out) {
+    const reason = data.promptFeedback && data.promptFeedback.blockReason;
+    throw new Error(reason ? 'تم حظر الطلب بواسطة إعدادات أمان Gemini: ' + reason : 'Gemini لم يرجع نصًا؛ جرب مرة أخرى');
+  }
+
   const s = out.indexOf('{');
   const e = out.lastIndexOf('}');
-  if (s < 0 || e < 0) throw new Error('الرد مش بصيغة صحيحة، جرب تاني');
+  if (s < 0 || e < 0) throw new Error('رد Gemini ليس بصيغة JSON صحيحة؛ جرب تاني');
   return JSON.parse(out.slice(s, e + 1));
+}e(s, e + 1));
 }
 
 /* ───────────────────────── الواجهة ───────────────────────── */
