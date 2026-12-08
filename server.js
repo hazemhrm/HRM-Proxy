@@ -44,7 +44,7 @@ async function askAI(text, url) {
       },
       contents: [{
         role: 'user',
-        parts: [{ text: 'Page URL: ' + url + '\\n\\nPage text:\\n' + text }],
+        parts: [{ text: 'Page URL: ' + url + '\n\nPage text:\n' + text }],
       }],
       generationConfig: {
         temperature: 0.2,
@@ -75,7 +75,6 @@ async function askAI(text, url) {
   const e = out.lastIndexOf('}');
   if (s < 0 || e < 0) throw new Error('رد Gemini ليس بصيغة JSON صحيحة؛ جرب تاني');
   return JSON.parse(out.slice(s, e + 1));
-}e(s, e + 1));
 }
 
 /* ───────────────────────── الواجهة ───────────────────────── */
