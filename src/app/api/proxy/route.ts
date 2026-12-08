@@ -18,7 +18,7 @@ const MAX_BYTES = 8 * 1024 * 1024;
 const TIMEOUT_MS = 15_000;
 
 function getTarget(siteValue: string | null, urlValue: string | null) {
-  if (!siteValue || !(siteValue in APPROVED_SITES) || !urlValue) {
+  if (!siteValue || !Object.hasOwn(APPROVED_SITES, siteValue) || !urlValue) {
     throw new Error("Choose an approved site and provide its URL.");
   }
 
