@@ -4,3 +4,5 @@
 
 .navigation-error{position:absolute;z-index:5;top:12px;right:12px;left:12px;padding:10px 14px;border:1px solid #6c4a4a;border-radius:10px;background:#24191df2;color:#ffc1c4;font-size:12px;text-align:right;box-shadow:0 8px 25px #0005}
 @media(max-width:650px){.navigation-error{top:8px;right:8px;left:8px;padding:9px 11px;font-size:11px}}
+
+.frame-fallback{position:absolute;z-index:4;top:10px;right:10px;left:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 11px;border:1px solid #594d78;border-radius:10px;background:#171421ed;color:#d9d0ef;font-size:11px;box-shadow:0 6px 22px #0004;backdrop-filter:blur(8px)}.frame-fallback button{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0;border:1px solid #7763a5;border-radius:8px;background:#30234c;color:#eee6ff;padding:6px 10px;font:600 11px 'Cairo',sans-serif}.frame-fallback button:hover{background:#403060}@media(max-width:650px){.frame-fallback{top:7px;right:7px;left:7px;align-items:flex-start;font-size:10px}.frame-fallback button{font-size:10px;padding:5px 7px}}
