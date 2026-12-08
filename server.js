@@ -28,6 +28,8 @@ const SYSTEM = [
   '- If the page has no questions, return an empty "questions" array and put a 2-3 sentence summary of the page, in Arabic, in "summary".',
   'Return ONLY valid JSON with no markdown, in exactly this shape:',
   '{"questions":[{"question":"...","number":2,"answer":"...","explanation":"..."}],"summary":""}',
+].join('\n');
+
 async function askAI(text, url) {
   const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
     encodeURIComponent(MODEL) + ':generateContent';
