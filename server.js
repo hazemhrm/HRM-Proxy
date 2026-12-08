@@ -15,13 +15,13 @@ if (!ACCESS_KEY || ACCESS_KEY.length < 24) {
   process.exit(1);
 }
 
-const HOME = \`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+const HOME = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>HRM Proxy</title>
 <style>
 *{box-sizing:border-box}body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#f5f5f4}
 form{display:flex;gap:8px;width:min(92vw,480px)}input{flex:1;min-width:0;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px}
 button{padding:12px 18px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:16px;cursor:pointer}
-</style></head><body><form action="/go"><input name="url" placeholder="example.com" required><button>اذهب</button></form></body></html>\`;
+</style></head><body><form action="/go"><input name="url" placeholder="example.com" required><button>اذهب</button></form></body></html>`;
 
 function constantTimeEqual(a, b) {
   const x = Buffer.from(a);
@@ -155,7 +155,7 @@ function rewrite(html, base) {
     .replace(/\b(href|src|action|poster)=("[^"]*"|'[^']*')/gi, (match, attr, quoted) => {
       const value = quoted.slice(1, -1);
       const proxied = prox(value);
-      return proxied ? \`\${attr}="\${proxied}"\` : match;
+      return proxied ? `${attr}="${proxied}"` : match;
     });
 }
 
@@ -221,4 +221,4 @@ const server = http.createServer(async (req, res) => {
   return send(res, 404, 'text/plain; charset=utf-8', 'غير موجود');
 });
 
-server.listen(PORT, '0.0.0.0', () => console.log(\`HRM Proxy listening on port \${PORT}\`));
+server.listen(PORT, '0.0.0.0', () => console.log(`HRM Proxy listening on port ${PORT}`));
